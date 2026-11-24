@@ -2,35 +2,81 @@
 
 Asisten AI pribadi yang berjalan **100% gratis** di laptop Anda - tanpa akun, tanpa langganan.
 
-## Pakai di Komputer Lain (5 langkah)
+## Versi Baru (OOP) - Cara Instalasi & Menjalankan
 
-Bot ini lokal dan gratis, tetapi **belum bisa langsung dipakai orang lain tanpa menyiapkan
-dependensi dan login sendiri**. Ikuti langkah ini:
+Versi baru memakai arsitektur berkelas di folder `hermes_oop/` dengan **satu
+entry point**: `bot-utama.py`. Instalasi dilakukan sekali saja:
 
-1. **Pasang Ollama**, lalu di folder `HermesBot` jalankan:
-   `ollama pull hermes3:8b` lalu `ollama create hermes-bot -f Modelfile`.
-   Cek dengan `ollama list` harus ada `hermes-bot`.
-2. **Pasang Python 3.12** (centang *Add Python to PATH* saat instalasi) dan Python
-   untuk menjalankan bot. Lalu:
-   `python -m pip install -r requirements.txt`
-   `py -3.12 -m pip install -r requirements-audio.txt`
-   `python -m playwright install chromium` (fallback; Edge/Chrome juga didukung).
-3. **Salin `konfigurasi.contoh.json` menjadi `konfigurasi.json`**, lalu isi
-   `url_kursus` dengan URL kursus Anda sendiri dan sesuaikan daftar `modul`.
-   Hapus/rename folder `BrowserProfile\` supaya profil baru dibuat.
-   **Jangan pernah mengirim `BrowserProfile\` ke orang lain** karena di dalamnya
-   tersimpan sesi login dan token Anda. Setiap orang login manual.
-4. **Klik shortcut** *Hermes Bot - Jalankan Modul* di Desktop (sama dengan
-   `Jalankan-Bot-Modul.bat`). Klik pertama menjalankan bot; **klik lagi menghentikan**
-   proses bot beserta browser turunannya. Saat dijalankan, browser akan terbuka;
-   jika muncul halaman login, login **sendiri** di jendela itu. Bot menunggu
-   sampai sesi terdeteksi (maksimal 10 menit), lalu lanjut otomatis. Jangan tutup
-   browser manual saat bot berjalan.
-5. **Pantau** lewat jendela mini dan `log-modul.txt`. Tombol **Jeda** di jendela
-   mini menahan semua aksi bot supaya Anda bisa memakai browser/halaman sendiri;
-   klik **Lanjut** untuk menyambung. Screenshot sementara dihapus otomatis setelah
-   pekerjaan selesai. Aktivitas unggah video/file dan `mod/feedback/` sengaja
-   dilewati dan dicatat di log.
+1. **Pasang Python 3.12 atau lebih baru** (diuji dengan Python 3.15), centang
+   *Add Python to PATH* saat instalasi. Di folder `HermesBot`, jalankan:
+   ```
+   python -m pip install -r requirements.txt
+   py -3.12 -m pip install -r requirements-audio.txt
+   python -m playwright install chromium
+   ```
+   `requirements.txt` memasang Playwright dan paket OCR Windows bawaan
+   (`winrt-*`). Tidak ada API key, akun berbayar, atau langganan.
+
+2. **Pasang Ollama**, lalu siapkan model penilai lokal:
+   ```
+   ollama pull hermes3:8b
+   ollama create hermes-bot -f Modelfile
+   ollama list
+   ```
+   Pastikan `hermes-bot` muncul di daftar. Model ini berjalan di laptop Anda
+   sendiri untuk memahami skenario/SCORM, bukan memakai layanan cloud.
+
+3. **Siapkan konfigurasi.** Salin `konfigurasi.contoh.json` menjadi
+   `konfigurasi.json`, lalu isi `url_kursus` dengan URL kursus Anda sendiri.
+   Hapus/rename folder `BrowserProfile\` kalau ingin profil baru dibuat.
+   **Jangan pernah membagikan `BrowserProfile\`** karena berisi sesi login dan
+   token pribadi. Setiap orang login manual dengan akunnya sendiri; bot tidak
+   pernah mengisi form login/password.
+
+4. **Jalankan versi baru** dari folder `HermesBot`:
+   ```
+   py -3.15 -u bot-utama.py --tahap penuh
+   ```
+   (ganti `3.15` sesuai versi Python yang terpasang). Browser dan jendela mini
+   yang **selalu berada di atas jendela lain** akan terbuka, lalu bot **idle**.
+   Bot tidak mengerjakan apa pun sampai Anda menekan salah satu tombol ini:
+
+   - **Scan Berkolaborasi**
+   - **Scan Modul Reguler**
+   - **Scan Penilaian**
+   - **Jeda / Lanjut**
+
+   Klik tombol yang sama lagi saat tahap masih berjalan diabaikan (tidak memicu
+   scan ulang). Klik tombol **berbeda** langsung mengambil alih pekerjaan di
+   titik aman. Satu tombol dijalankan berulang sampai tidak ada lagi item yang
+   perlu dikerjakan.
+
+5. **Pantau** lewat jendela mini dan `log-bot-utama.txt` (atau `log-rating.txt`,
+   `log-modul.txt`, `log-penilaian.txt` bila menjalankan per tahap). Menu di
+   popup selalu diambil dari API kursus terbaru, baris yang sedang dibuka
+   disorot, dan kendala langsung dicatat ke popup + log. Screenshot sementara
+   dihapus setelah pekerjaan selesai.
+
+Aturan kerja versi baru:
+
+- Urutan: **Berkolaborasi -> Modul Reguler -> Penilaian**. Target Berkolaborasi
+  `5/5`, Penilaian `>= 90` (target akhir `100`), Modul semua selesai.
+- Penilaian hanya dikirim setelah yakin (2-3 percobaan, tanpa menebak).
+- SCORM `Pikirkan`/`Praktikkan` dikerjakan satu per satu memakai umpan balik
+  `Benar!`/`Salah!`; video dilewati hanya pada langkah `Perhatikan`.
+- Aktivitas unggah video/file, `mod/feedback/`, `Umpan Balik Pelatihan`, dan
+  `174072` sengaja dilewati dan dicatat sebagai kendala.
+- Semua pemrosesan memakai Ollama lokal, OCR Windows, dan pencarian
+  Bing->Wikipedia. Tanpa Copilot dan tanpa layanan berbayar.
+
+Pembaruan ke versi baru cukup dengan `git pull`, lalu jalankan ulang perintah
+di atas. Dependensi tidak perlu dipasang ulang kecuali `requirements.txt` berubah.
+
+### Versi lama (primitif)
+
+Launcher `Jalankan-Bot-Modul.bat` dan skrip prosedural lama sengaja **dibiarkan
+apa adanya untuk sementara**. Untuk versi baru, gunakan `bot-utama.py` seperti
+langkah di atas.
 
 ## Dua Cara Memakai
 
@@ -329,11 +375,13 @@ Perintah khusus: `keluar` = tutup bot, `/reset` = mulai chat baru.
 ```
 
 ## File dalam Folder Ini
+- `bot-utama.py` - **entry point versi baru (OOP)**; jalankan dengan `--tahap penuh`
+- `hermes_oop\` - kelas-kelas versi baru: orchestrator, tahap, SCORM, status, kunci browser
 - `Chat-Hermes.bat` — launcher chat biasa (offline)
 - `Chat-Hermes-Plus.bat` - launcher asisten kuliah (butuh internet saat mencari)
-- `Jalankan-Bot-Modul.bat` - launcher sekali klik: klik untuk jalankan, klik lagi untuk hentikan
+- `Jalankan-Bot-Modul.bat` - launcher versi lama; klik untuk jalankan, klik lagi untuk hentikan
 - `toggle-bot.ps1` - logika toggle (matikan proses bot + bersihkan kunci profil browser)
-- `hermes-agent.py` - otak asisten kuliah (bisa diedit/dikembangkan)
+- `hermes-agent.py` - lapisan primitive yang dibungkus `HermesCore` oleh versi baru
 - `jalankan-modul.py` - launcher portable untuk mengerjakan semua modul (baca `konfigurasi.json`)
 - `konfigurasi.contoh.json` - template konfigurasi (salin ke `konfigurasi.json`)
 - `konfigurasi.json` - pengaturan lokal Anda (tidak ikut di-`commit`)
